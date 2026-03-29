@@ -1,4 +1,4 @@
-package org.productStar;
+package org.creditcalculator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +9,7 @@ public class AnnuityCalculator implements ICalculator {
     private int years;
     private List<Payment> payments;
 
+    private double monthlyPayment;
 
     @Override
     public void setPrincipal(double principal) { this.principal = principal; }
@@ -22,13 +23,14 @@ public class AnnuityCalculator implements ICalculator {
     @Override
     public void calculatePayments() {
         double monthlyRate = annualInterestRate / 12 / 100;
-        double monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, years * 12)) / (Math.pow(1 + monthlyRate, years * 12) - 1);
+        monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, years * 12)) / (Math.pow(1 + monthlyRate, years * 12) - 1);
         payments = new ArrayList<>();
 
+        var notPaidPrincipal = principal;
         for (int month = 1; month <= years * 12; month++) {
-            double interestPayment = principal * monthlyRate;
+            double interestPayment = notPaidPrincipal * monthlyRate;
             double principalPayment = monthlyPayment - interestPayment;
-            principal -= principalPayment;
+            notPaidPrincipal -= principalPayment;
 
             payments.add(new Payment(month, principalPayment, interestPayment));
         }
@@ -47,5 +49,10 @@ public class AnnuityCalculator implements ICalculator {
     @Override
     public List<Payment> getPaymentsSchedule() {
         return payments;
+    }
+
+    @Override
+    public double getOverPayment() {
+        return monthlyPayment * years * 12 - principal;
     }
 }

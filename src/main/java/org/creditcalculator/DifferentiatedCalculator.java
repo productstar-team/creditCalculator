@@ -1,25 +1,16 @@
-package org.productStar;
+package org.creditcalculator;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AnnuityCalculatorWithDiscount implements IDiscount {
+public class DifferentiatedCalculator implements ICalculator {
     private double principal;
     private double annualInterestRate;
-    private double discount;
     private int years;
     private List<Payment> payments;
 
-
-    public double getDiscount() {
-        return discount;
-    }
-
-    public void setDiscount(double discount) {
-        this.discount = discount;
-    }
     @Override
-    public void setPrincipal(double principal) { this.principal = principal - discount; }
+    public void setPrincipal(double principal) { this.principal = principal; }
 
     @Override
     public void setAnnualInterestRate(double annualInterestRate) { this.annualInterestRate = annualInterestRate; }
@@ -30,13 +21,13 @@ public class AnnuityCalculatorWithDiscount implements IDiscount {
     @Override
     public void calculatePayments() {
         double monthlyRate = annualInterestRate / 12 / 100;
-        double monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, years * 12)) / (Math.pow(1 + monthlyRate, years * 12) - 1);
+        double restOfDebt = principal;
         payments = new ArrayList<>();
 
         for (int month = 1; month <= years * 12; month++) {
-            double interestPayment = principal * monthlyRate;
-            double principalPayment = monthlyPayment - interestPayment;
-            principal -= principalPayment;
+            double principalPayment = principal / (years * 12);
+            double interestPayment = restOfDebt * monthlyRate;
+            restOfDebt -= principalPayment;
 
             payments.add(new Payment(month, principalPayment, interestPayment));
         }
@@ -48,10 +39,17 @@ public class AnnuityCalculatorWithDiscount implements IDiscount {
     }
 
     @Override
-    public double getTotalInterest() {return  payments.stream().mapToDouble(Payment::getInterestPayment).sum(); }
+    public double getTotalInterest() {
+        return payments.stream().mapToDouble(Payment::getInterestPayment).sum();
+    }
 
     @Override
     public List<Payment> getPaymentsSchedule() {
         return payments;
+    }
+
+    @Override
+    public double getOverPayment() {
+        return getTotalPayment() - principal;
     }
 }

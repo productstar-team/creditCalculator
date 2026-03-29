@@ -1,4 +1,4 @@
-package org.productStar;
+package org.creditcalculator;
 
 public class Payment {
     private final int month;

@@ -1,4 +1,4 @@
-package org.productStar;
+package org.creditcalculator;
 
 import java.util.List;
 
@@ -10,4 +10,5 @@ public interface ICalculator {
     double getTotalPayment();
     double getTotalInterest();
     List<Payment> getPaymentsSchedule();
+    double getOverPayment();
 }
